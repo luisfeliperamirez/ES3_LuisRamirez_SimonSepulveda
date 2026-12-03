@@ -1,8 +1,13 @@
 from django.contrib import admin
-from .models import Editorial, Comic, Reserva
+from .models import Cuenta, Editorial, Comic, Reserva
 
 admin.site.site_header = "Página de Administración de Cómics"
 admin.site.site_title = "Página Cómics"
+
+@admin.register(Cuenta)
+class CuentaAdmin(admin.ModelAdmin):
+    list_display = ('correo', 'nombre')
+    search_fields = ('correo', 'nombre')
 
 @admin.register(Editorial)
 class EditorialAdmin(admin.ModelAdmin):

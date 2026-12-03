@@ -1,9 +1,68 @@
 import re
 
 from django import forms
+from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
-from .models import Reserva
+from .models import Cuenta, Reserva
+
+
+class RegistroForm(forms.Form):
+    nombre = forms.CharField(
+        max_length=150,
+        label='Nombre completo',
+        widget=forms.TextInput(attrs={'class': 'form-control'}),
+    )
+    correo = forms.EmailField(
+        label='Correo electrónico',
+        widget=forms.EmailInput(attrs={'class': 'form-control'}),
+    )
+    password1 = forms.CharField(
+        label='Contraseña',
+        widget=forms.PasswordInput(attrs={'class': 'form-control'}),
+    )
+    password2 = forms.CharField(
+        label='Confirmar contraseña',
+        widget=forms.PasswordInput(attrs={'class': 'form-control'}),
+    )
+
+    def clean_correo(self):
+        correo = self.cleaned_data['correo'].strip().lower()
+        if Cuenta.objects.filter(correo__iexact=correo).exists():
+            raise ValidationError('Ya existe una cuenta registrada con este correo.')
+        if User.objects.filter(email__iexact=correo).exists():
+            raise ValidationError('Ya existe una cuenta registrada con este correo.')
+        return correo
+
+    def clean(self):
+        cleaned_data = super().clean()
+        password1 = cleaned_data.get('password1')
+        password2 = cleaned_data.get('password2')
+
+        if password1 and password2 and password1 != password2:
+            raise ValidationError('Las contraseñas no coinciden.')
+        if password1:
+            validate_password(password1)
+        return cleaned_data
+
+    def save(self):
+        from django.db import transaction
+
+        with transaction.atomic():
+            usuario = User(
+                username=self.cleaned_data['correo'],
+                email=self.cleaned_data['correo'],
+                first_name=self.cleaned_data['nombre'],
+            )
+            usuario.set_password(self.cleaned_data['password1'])
+            usuario.save()
+            Cuenta.objects.create(
+                usuario=usuario,
+                nombre=self.cleaned_data['nombre'],
+                correo=self.cleaned_data['correo'],
+            )
+        return usuario
 
 
 class ReservaForm(forms.ModelForm):

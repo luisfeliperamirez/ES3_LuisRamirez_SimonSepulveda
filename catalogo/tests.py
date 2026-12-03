@@ -1,8 +1,44 @@
 from django.urls import reverse
 from django.test import TestCase
 
-from .forms import ReservaForm
-from .models import Comic, Editorial, Reserva
+from .forms import RegistroForm, ReservaForm
+from .models import Comic, Editorial, Reserva, Cuenta
+
+
+class RegistroViewTests(TestCase):
+    def test_registro_crea_cuenta_con_correo_unico(self):
+        response = self.client.post(
+            reverse('catalogo:registro'),
+            {
+                'nombre': 'Usuario prueba',
+                'correo': 'usuario@example.com',
+                'password1': 'ClaveSegura123!',
+                'password2': 'ClaveSegura123!',
+            },
+        )
+
+        self.assertRedirects(response, reverse('catalogo:inicio'))
+        self.assertEqual(Cuenta.objects.count(), 1)
+        self.assertEqual(Cuenta.objects.get().correo, 'usuario@example.com')
+
+    def test_registro_rechaza_correo_ya_registrado(self):
+        form = RegistroForm({
+            'nombre': 'Primer usuario',
+            'correo': 'usuario@example.com',
+            'password1': 'ClaveSegura123!',
+            'password2': 'ClaveSegura123!',
+        })
+        self.assertTrue(form.is_valid(), form.errors)
+        form.save()
+
+        duplicado = RegistroForm({
+            'nombre': 'Segundo usuario',
+            'correo': 'USUARIO@example.com',
+            'password1': 'OtraClave456!',
+            'password2': 'OtraClave456!',
+        })
+        self.assertFalse(duplicado.is_valid())
+        self.assertIn('correo', duplicado.errors)
 
 
 class ComprarViewTests(TestCase):

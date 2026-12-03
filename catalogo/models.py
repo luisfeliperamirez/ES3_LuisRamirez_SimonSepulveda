@@ -1,5 +1,23 @@
 import uuid
 from django.db import models
+from django.contrib.auth.models import User
+
+
+class Cuenta(models.Model):
+    usuario = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name='cuenta',
+    )
+    nombre = models.CharField(max_length=150)
+    correo = models.EmailField(unique=True)
+
+    class Meta:
+        verbose_name = "Cuenta"
+        verbose_name_plural = "Cuentas"
+
+    def __str__(self):
+        return self.correo
 
 class Editorial(models.Model):
     nombre = models.CharField(max_length=100, unique=True, verbose_name="Nombre")

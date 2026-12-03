@@ -1,8 +1,23 @@
 from django.db import transaction
 from django.shortcuts import render, get_object_or_404, redirect
 
-from .forms import ReservaForm
+from django.contrib import messages
+
+from .forms import RegistroForm, ReservaForm
 from .models import Comic, Editorial, Reserva
+
+
+def registro(request):
+    if request.method == 'POST':
+        form = RegistroForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Cuenta creada exitosamente.')
+            return redirect('catalogo:inicio')
+    else:
+        form = RegistroForm()
+
+    return render(request, 'registro.html', {'form': form})
 
 
 def inicio(request):
