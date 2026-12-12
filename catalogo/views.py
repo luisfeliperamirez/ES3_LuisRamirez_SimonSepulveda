@@ -2,6 +2,7 @@ from django.db import transaction
 from django.shortcuts import render, get_object_or_404, redirect
 
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 
 from .forms import RegistroForm, ReservaForm
 from .models import Comic, Editorial, Reserva
@@ -57,6 +58,7 @@ def detalle_comic(request, comic_id):
     })
 
 
+@login_required
 def comprar(request, comic_id):
     comic = get_object_or_404(
         Comic.objects.select_related('editorial'),
@@ -74,7 +76,15 @@ def comprar(request, comic_id):
             if comic.stock > 0:
                 form = ReservaForm(request.POST, stock=comic.stock)
                 if form.is_valid():
+                    cuenta = getattr(request.user, 'cuenta', None)
                     reserva = form.save(commit=False)
+                    reserva.usuario = request.user
+                    reserva.nombre_cliente = (
+                        cuenta.nombre if cuenta else (request.user.first_name or request.user.username)
+                    )
+                    reserva.correo = (
+                        cuenta.correo if cuenta else (request.user.email or f"{request.user.username}@tienda.cl")
+                    )
                     reserva.comic = comic
                     reserva.save()
 

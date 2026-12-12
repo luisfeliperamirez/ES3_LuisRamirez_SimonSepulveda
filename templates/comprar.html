@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load filtros_clp %}
 
-{% block title %}Comprar {{ comic.titulo }} - Tienda de Cómics{% endblock %}
+{% block title %}Reservar {{ comic.titulo }} - Tienda de Cómics{% endblock %}
 
 {% block content %}
 <div class="mb-3">
@@ -10,18 +10,16 @@
 
 <div class="card shadow-sm">
     <div class="card-body p-4">
-        {% if reserva %}
-        <div class="alert alert-success mb-0">
-            <h1 class="h4 alert-heading">Reserva registrada</h1>
-            <p class="mb-1">{{ reserva.cantidad_ejemplares }} ejemplar(es) de <strong>{{ comic.titulo }}</strong>.</p>
-            <p class="mb-0">Código de reserva: <strong>{{ reserva.codigo }}</strong></p>
+        <h1 class="h2 mb-1">Reservar cómic</h1>
+        <p class="text-muted mb-3">{{ comic.titulo }} — {{ comic.precio|clp }}</p>
+
+        <div class="alert alert-light border mb-4">
+            <div><strong>Titular de la cuenta:</strong> {{ user.first_name|default:user.username }}</div>
+            <div><strong>Correo asociado:</strong> {{ user.email }}</div>
         </div>
-        {% else %}
-        <h1 class="h2 mb-1">Comprar cómic</h1>
-        <p class="text-muted mb-4">{{ comic.titulo }} — {{ comic.precio|clp }}</p>
 
         {% if form %}
-        <form method="post">
+        <form method="post" novalidate>
             {% csrf_token %}
             {% for field in form %}
             <div class="mb-3">
@@ -36,7 +34,6 @@
         </form>
         {% else %}
         <div class="alert alert-danger mb-0">Este cómic no tiene ejemplares disponibles para reservar.</div>
-        {% endif %}
         {% endif %}
     </div>
 </div>

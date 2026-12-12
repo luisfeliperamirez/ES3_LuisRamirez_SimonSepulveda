@@ -58,6 +58,14 @@ class Comic(models.Model):
 
 class Reserva(models.Model):
     codigo = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
+    usuario = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='reservas',
+        null=True,
+        blank=True,
+        verbose_name="Cuenta",
+    )
     comic = models.ForeignKey(Comic, on_delete=models.CASCADE)
     fecha_reserva = models.DateTimeField(auto_now_add=True)
     nombre_cliente = models.CharField(max_length=100)

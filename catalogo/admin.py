@@ -6,8 +6,9 @@ admin.site.site_title = "Página Cómics"
 
 @admin.register(Cuenta)
 class CuentaAdmin(admin.ModelAdmin):
-    list_display = ('correo', 'nombre')
-    search_fields = ('correo', 'nombre')
+    list_display = ('usuario', 'nombre', 'correo')
+    search_fields = ('usuario__username', 'nombre', 'correo')
+
 
 @admin.register(Editorial)
 class EditorialAdmin(admin.ModelAdmin):
@@ -25,6 +26,6 @@ class ComicAdmin(admin.ModelAdmin):
 
 @admin.register(Reserva)
 class ReservaAdmin(admin.ModelAdmin):
-    list_display = ('codigo', 'comic', 'nombre_cliente', 'rut', 'cantidad_ejemplares', 'fecha_reserva')
-    search_fields = ('codigo', 'nombre_cliente', 'rut', 'correo')
+    list_display = ('codigo', 'usuario', 'comic', 'nombre_cliente', 'rut', 'cantidad_ejemplares', 'fecha_reserva')
+    search_fields = ('codigo', 'usuario__username', 'nombre_cliente', 'rut', 'correo')
     list_filter = ('comic', 'fecha_reserva')

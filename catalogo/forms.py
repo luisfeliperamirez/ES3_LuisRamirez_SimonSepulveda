@@ -86,11 +86,9 @@ class ReservaForm(forms.ModelForm):
 
     class Meta:
         model = Reserva
-        fields = ('nombre_cliente', 'rut', 'correo', 'cantidad_ejemplares')
+        fields = ('rut', 'cantidad_ejemplares')
         labels = {
-            'nombre_cliente': 'Nombre del cliente',
             'rut': 'RUT (Ejemplo: 12.345.678-5)',
-            'correo': 'Correo electrónico',
             'cantidad_ejemplares': 'Cantidad de ejemplares (1 a 3)',
         }
 
