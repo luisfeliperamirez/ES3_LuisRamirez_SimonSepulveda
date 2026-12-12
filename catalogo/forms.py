@@ -9,6 +9,11 @@ from .models import Cuenta, Reserva
 
 
 class RegistroForm(forms.Form):
+    username = forms.CharField(
+        max_length=150,
+        label='Nombre de usuario',
+        widget=forms.TextInput(attrs={'class': 'form-control'}),
+    )
     nombre = forms.CharField(
         max_length=150,
         label='Nombre completo',
@@ -27,6 +32,12 @@ class RegistroForm(forms.Form):
         widget=forms.PasswordInput(attrs={'class': 'form-control'}),
     )
 
+    def clean_username(self):
+        username = self.cleaned_data['username'].strip()
+        if User.objects.filter(username__iexact=username).exists():
+            raise ValidationError('Este nombre de usuario ya está en uso.')
+        return username
+
     def clean_correo(self):
         correo = self.cleaned_data['correo'].strip().lower()
         if Cuenta.objects.filter(correo__iexact=correo).exists():
@@ -43,7 +54,12 @@ class RegistroForm(forms.Form):
         if password1 and password2 and password1 != password2:
             raise ValidationError('Las contraseñas no coinciden.')
         if password1:
-            validate_password(password1)
+            usuario_temporal = User(
+                username=cleaned_data.get('username', ''),
+                email=cleaned_data.get('correo', ''),
+                first_name=cleaned_data.get('nombre', ''),
+            )
+            validate_password(password1, user=usuario_temporal)
         return cleaned_data
 
     def save(self):
@@ -51,7 +67,7 @@ class RegistroForm(forms.Form):
 
         with transaction.atomic():
             usuario = User(
-                username=self.cleaned_data['correo'],
+                username=self.cleaned_data['username'],
                 email=self.cleaned_data['correo'],
                 first_name=self.cleaned_data['nombre'],
             )

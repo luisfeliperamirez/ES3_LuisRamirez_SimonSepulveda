@@ -8,12 +8,15 @@ from .models import Comic, Editorial, Reserva
 
 
 def registro(request):
+    if request.user.is_authenticated:
+        return redirect('catalogo:inicio')
+
     if request.method == 'POST':
         form = RegistroForm(request.POST)
         if form.is_valid():
             form.save()
-            messages.success(request, 'Cuenta creada exitosamente.')
-            return redirect('catalogo:inicio')
+            messages.success(request, 'Cuenta creada exitosamente. Inicia sesión para continuar.')
+            return redirect('catalogo:login')
     else:
         form = RegistroForm()
 
