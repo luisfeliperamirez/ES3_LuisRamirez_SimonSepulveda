@@ -35,6 +35,11 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'catalogo:inicio' %}">Catálogo</a>
                     </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'catalogo:reservas' %}">Mis Reservas</a>
+                    </li>
+
                 </ul>
                 <ul class="navbar-nav align-items-lg-center gap-lg-2">
                     {% if user.is_authenticated %}
@@ -57,9 +62,7 @@
                             <a class="nav-link" href="{% url 'catalogo:registro' %}">Registrarse</a>
                         </li>
                     {% endif %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="/admin/">Administración</a>
-                    </li>
+                    
                 </ul>
             </div>
         </div>
