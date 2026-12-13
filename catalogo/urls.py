@@ -6,7 +6,7 @@ app_name = 'catalogo'
 
 urlpatterns = [
     path('', views.inicio, name='inicio'),
-    path('reservas', views.inicio, name='reservas'),
+    path('reservas/', views.mis_reservas, name='reservas'),
     path('registro/', views.registro, name='registro'),
     path(
         'login/',

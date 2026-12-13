@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load filtros_clp %}
+
+{% block title %}Mis Reservas - Tienda de Cómics{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h2 mb-0">Mis Reservas</h1>
+    <span class="text-muted">{{ reservas|length }} reserva(s) registrada(s)</span>
+</div>
+
+{% if reservas %}
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Código</th>
+                    <th>Cómic</th>
+                    <th class="text-center">Cantidad</th>
+                    <th>Total</th>
+                    <th>Fecha</th>
+                    <th class="text-end">Comprobante</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reserva in reservas %}
+                <tr>
+                    <td class="font-monospace small">{{ reserva.codigo }}</td>
+                    <td>
+                        <strong>{{ reserva.comic.titulo }}</strong>
+                        <div class="text-muted small">Tomo #{{ reserva.comic.numero_tomo }} · {{ reserva.comic.editorial.nombre }}</div>
+                    </td>
+                    <td class="text-center">{{ reserva.cantidad_ejemplares }}</td>
+                    <td class="fw-bold text-primary">{{ reserva.total|clp }}</td>
+                    <td>{{ reserva.fecha_reserva|date:"d/m/Y H:i" }}</td>
+                    <td class="text-end">
+                        <a href="{% url 'catalogo:comprobante' reserva.codigo %}" class="btn btn-outline-dark btn-sm">
+                            Ver comprobante
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info">
+    Aún no tienes reservas registradas. <a href="{% url 'catalogo:inicio' %}" class="alert-link">Explora el catálogo</a> para hacer tu primera reserva.
+</div>
+{% endif %}
+{% endblock %}

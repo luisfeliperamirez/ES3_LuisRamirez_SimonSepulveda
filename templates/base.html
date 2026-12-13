@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE html> 
 <html lang="es-cl">
 <head>
     <meta charset="UTF-8">
@@ -35,11 +35,11 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'catalogo:inicio' %}">Catálogo</a>
                     </li>
-
+                    {% if user.is_authenticated %}
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'catalogo:reservas' %}">Mis Reservas</a>
                     </li>
-
+                    {% endif %}
                 </ul>
                 <ul class="navbar-nav align-items-lg-center gap-lg-2">
                     {% if user.is_authenticated %}

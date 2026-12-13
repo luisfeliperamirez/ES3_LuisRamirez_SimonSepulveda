@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.db.models import F
 from django.shortcuts import render, get_object_or_404, redirect
 
 from django.contrib import messages
@@ -102,10 +103,25 @@ def comprar(request, comic_id):
     })
 
 
+@login_required
+def mis_reservas(request):
+    reservas = (
+        Reserva.objects.filter(usuario=request.user)
+        .select_related('comic', 'comic__editorial')
+        .annotate(total=F('cantidad_ejemplares') * F('comic__precio'))
+        .order_by('-fecha_reserva')
+    )
+    return render(request, 'reservas.html', {
+        'reservas': reservas,
+    })
+
+
+@login_required
 def comprobante(request, codigo):
     reserva = get_object_or_404(
         Reserva.objects.select_related('comic', 'comic__editorial'),
         codigo=codigo,
+        usuario=request.user,
     )
     total = reserva.cantidad_ejemplares * reserva.comic.precio
     return render(request, 'catalogo/comprobante.html', {
