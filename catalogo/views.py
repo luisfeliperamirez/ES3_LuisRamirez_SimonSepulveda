@@ -8,8 +8,8 @@ from django.contrib.auth.decorators import login_required
 from .forms import RegistroForm, ReservaForm
 from .models import Comic, Editorial, Reserva
 
-from rest_framework.views import APIView
-from rest_framework.response import Response
+from rest_framework import generics
+from rest_framework.permissions import AllowAny
 from .serializers import ComicSerializer, EditorialSerializer
 
 def registro(request):
@@ -133,28 +133,33 @@ def comprobante(request, codigo):
     })
 
 
-class ComicView(APIView):
-    def get(self, request):
-        comic = Comic.objects.all()
-        serializer = ComicSerializer(comic, many = True)
-        return Response(serializer.data)
+class EditorialListAPIView(generics.ListAPIView):
+    queryset = Editorial.objects.all()
+    serializer_class = EditorialSerializer
+    permission_classes = [AllowAny]
 
-    def post(self, request):
-        serializer = ComicSerializer(data = request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=201)
-        return Response(serializer.errors, status=400)
 
-class EditorialView(APIView):
-    def get(self, request):
-            editorial = Editorial.objects.all()
-            serializer = EditorialSerializer(editorial, many = True)
-            return Response(serializer.data)
+class ComicListAPIView(generics.ListAPIView):
+    serializer_class = ComicSerializer
+    permission_classes = [AllowAny]
 
-    def post(self, request):
-            serializer = EditorialSerializer(data = request.data)
-            if serializer.is_valid():
-                serializer.save()
-                return Response(serializer.data, status=201)
-            return Response(serializer.errors, status=400)
+    def get_queryset(self):
+        queryset = Comic.objects.filter(disponible=True).select_related('editorial')
+        editorial = self.request.query_params.get('editorial', '').strip()
+        buscar = self.request.query_params.get('buscar', '').strip()
+
+        if editorial.isdigit():
+            queryset = queryset.filter(editorial_id=int(editorial))
+        elif editorial:
+            queryset = queryset.filter(editorial__nombre__iexact=editorial)
+
+        if buscar:
+            queryset = queryset.filter(titulo__icontains=buscar)
+
+        return queryset
+
+
+class ComicDetailAPIView(generics.RetrieveAPIView):
+    queryset = Comic.objects.filter(disponible=True).select_related('editorial')
+    serializer_class = ComicSerializer
+    permission_classes = [AllowAny]
