@@ -8,6 +8,9 @@ from django.contrib.auth.decorators import login_required
 from .forms import RegistroForm, ReservaForm
 from .models import Comic, Editorial, Reserva
 
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from .serializers import ComicSerializer, EditorialSerializer
 
 def registro(request):
     if request.user.is_authenticated:
@@ -128,3 +131,30 @@ def comprobante(request, codigo):
         'reserva': reserva,
         'total': total,
     })
+
+
+class ComicView(APIView):
+    def get(self, request):
+        comic = Comic.objects.all()
+        serializer = ComicSerializer(comic, many = True)
+        return Response(serializer.data)
+
+    def post(self, request):
+        serializer = ComicSerializer(data = request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=201)
+        return Response(serializer.errors, status=400)
+
+class EditorialView(APIView):
+    def get(self, request):
+            editorial = Editorial.objects.all()
+            serializer = EditorialSerializer(editorial, many = True)
+            return Response(serializer.data)
+
+    def post(self, request):
+            serializer = EditorialSerializer(data = request.data)
+            if serializer.is_valid():
+                serializer.save()
+                return Response(serializer.data, status=201)
+            return Response(serializer.errors, status=400)

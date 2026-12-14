@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'catalogo',
+    'rest_framework',
 ]
 
 MIDDLEWARE = [
@@ -136,3 +137,10 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 LOGIN_URL = 'catalogo:login'
 LOGIN_REDIRECT_URL = 'catalogo:inicio'
 LOGOUT_REDIRECT_URL = 'catalogo:inicio'
+
+REST_FRAMEWORK = {
+    'DEFAULT_RENDERER_CLASSES': [
+        'rest_framework.renderers.JSONRenderer',
+        'rest_framework.renderers.BrowsableAPIRenderer',
+    ],
+}
