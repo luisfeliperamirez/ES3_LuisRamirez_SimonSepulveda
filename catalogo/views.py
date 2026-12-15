@@ -8,9 +8,9 @@ from django.contrib.auth.decorators import login_required
 from .forms import RegistroForm, ReservaForm
 from .models import Comic, Editorial, Reserva
 
-from rest_framework import generics
-from rest_framework.permissions import AllowAny
-from .serializers import ComicSerializer, EditorialSerializer
+from rest_framework import generics, serializers as drf_serializers
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from .serializers import ComicSerializer, EditorialSerializer, ReservaSerializer
 
 def registro(request):
     if request.user.is_authenticated:
@@ -163,3 +163,60 @@ class ComicDetailAPIView(generics.RetrieveAPIView):
     queryset = Comic.objects.filter(disponible=True).select_related('editorial')
     serializer_class = ComicSerializer
     permission_classes = [AllowAny]
+
+
+class ReservaListCreateAPIView(generics.ListCreateAPIView):
+    serializer_class = ReservaSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return (
+            Reserva.objects.filter(usuario=self.request.user)
+            .select_related('comic', 'usuario')
+            .order_by('-fecha_reserva')
+        )
+
+    def perform_create(self, serializer):
+        usuario = self.request.user
+        cuenta = getattr(usuario, 'cuenta', None)
+        nombre_cliente = (
+            cuenta.nombre if cuenta else (usuario.first_name or usuario.username)
+        )
+        correo = (
+            cuenta.correo if cuenta else (usuario.email or f"{usuario.username}@tienda.cl")
+        )
+
+        with transaction.atomic():
+            comic = Comic.objects.select_for_update().get(
+                pk=serializer.validated_data['comic'].pk
+            )
+            cantidad = serializer.validated_data['cantidad_ejemplares']
+
+            if not comic.disponible:
+                raise drf_serializers.ValidationError({
+                    'comic': 'El cómic seleccionado no está disponible para reserva.'
+                })
+            if comic.stock == 0:
+                raise drf_serializers.ValidationError({
+                    'comic': 'El cómic seleccionado se encuentra agotado.'
+                })
+            if cantidad > comic.stock:
+                raise drf_serializers.ValidationError({
+                    'cantidad_ejemplares': f'Stock insuficiente. Solo quedan {comic.stock} ejemplar(es) disponible(s).'
+                })
+
+            serializer.save(
+                usuario=usuario,
+                nombre_cliente=nombre_cliente,
+                correo=correo,
+            )
+            comic.stock -= cantidad
+            comic.save(update_fields=['stock'])
+
+
+class ReservaDetailAPIView(generics.RetrieveAPIView):
+    serializer_class = ReservaSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Reserva.objects.filter(usuario=self.request.user).select_related('comic', 'usuario')
