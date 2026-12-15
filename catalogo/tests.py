@@ -1,5 +1,7 @@
 from django.urls import reverse
 from django.test import TestCase
+from django.contrib.auth.models import User
+from rest_framework.test import APIClient
 
 from .forms import RegistroForm, ReservaForm
 from .models import Comic, Editorial, Reserva, Cuenta
@@ -114,3 +116,33 @@ class ComprarViewTests(TestCase):
         }, stock=5)
         self.assertTrue(form.is_valid(), form.errors)
         self.assertEqual(form.cleaned_data['rut'], '18.613.267-K')
+
+
+class ComicDetailAPITests(TestCase):
+    def setUp(self):
+        editorial = Editorial.objects.create(nombre='Editorial API')
+        self.comic = Comic.objects.create(
+            titulo='Cómic API',
+            editorial=editorial,
+            autor='Autor de prueba',
+            precio=5000,
+            stock=5,
+            portada='portadas/prueba.png',
+        )
+        self.cliente = User.objects.create_user(username='cliente1', password='clave')
+        self.staff = User.objects.create_user(
+            username='tienda',
+            password='clave',
+            is_staff=True,
+        )
+        self.client = APIClient()
+
+    def test_delete_returns_405_for_anonymous_regular_and_staff_users(self):
+        url = reverse('api_comic_detalle', args=[self.comic.pk])
+
+        for user in (None, self.cliente, self.staff):
+            self.client.force_authenticate(user=user)
+            response = self.client.delete(url)
+            self.assertEqual(response.status_code, 405)
+
+        self.assertTrue(Comic.objects.filter(pk=self.comic.pk).exists())

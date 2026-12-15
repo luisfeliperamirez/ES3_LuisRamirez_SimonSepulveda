@@ -29,9 +29,30 @@ class ComicSerializer(serializers.ModelSerializer):
             'disponible',
             'portada',
         )
+        read_only_fields = (
+            'id',
+            'titulo',
+            'editorial',
+            'numero_tomo',
+            'autor',
+            'sinopsis',
+            'tapa_dura',
+            'agotado',
+            'portada',
+        )
 
     def get_agotado(self, obj):
         return obj.stock == 0
+
+    def validate(self, attrs):
+        if self.instance is not None:
+            allowed_fields = {'precio', 'stock', 'disponible'}
+            invalid_fields = set(self.initial_data.keys()) - allowed_fields
+            if invalid_fields:
+                raise serializers.ValidationError(
+                    f"Solo se permite modificar: {', '.join(sorted(allowed_fields))}."
+                )
+        return attrs
 
 
 class ReservaSerializer(serializers.ModelSerializer):

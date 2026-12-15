@@ -9,7 +9,7 @@ from .forms import RegistroForm, ReservaForm
 from .models import Comic, Editorial, Reserva
 
 from rest_framework import generics, serializers as drf_serializers
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny, BasePermission, IsAuthenticated, SAFE_METHODS
 from .serializers import ComicSerializer, EditorialSerializer, ReservaSerializer
 
 def registro(request):
@@ -159,10 +159,29 @@ class ComicListAPIView(generics.ListAPIView):
         return queryset
 
 
-class ComicDetailAPIView(generics.RetrieveAPIView):
-    queryset = Comic.objects.filter(disponible=True).select_related('editorial')
+class IsStaffOrReadOnly(BasePermission):
+    def has_permission(self, request, view):
+        if request.method.lower() not in view.http_method_names:
+            return True
+        if request.method in SAFE_METHODS:
+            return True
+        return bool(
+            request.user
+            and request.user.is_authenticated
+            and request.user.is_staff
+        )
+
+
+class ComicDetailAPIView(generics.RetrieveUpdateAPIView):
     serializer_class = ComicSerializer
-    permission_classes = [AllowAny]
+    permission_classes = [IsStaffOrReadOnly]
+    http_method_names = ['get', 'patch', 'head', 'options']
+
+    def get_queryset(self):
+        queryset = Comic.objects.select_related('editorial')
+        if self.request.user.is_authenticated and self.request.user.is_staff:
+            return queryset
+        return queryset.filter(disponible=True)
 
 
 class ReservaListCreateAPIView(generics.ListCreateAPIView):
