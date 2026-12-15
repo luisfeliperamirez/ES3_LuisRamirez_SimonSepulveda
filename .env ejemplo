@@ -1,0 +1,4 @@
+DEBUG=True
+SECRET_KEY=secretkeycontrasenia
+PORT=8000
+DATABASE_URL=SQLite:///db.sqlite3
