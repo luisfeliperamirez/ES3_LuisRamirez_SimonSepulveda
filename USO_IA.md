@@ -107,3 +107,44 @@ Actualicé base.html y inicio.html para cargar los iconos y gráficos desde cata
 Cambié STATIC_URL a /static/ en settings.py, evitando rutas relativas que fallan en páginas internas.
 Copié las 12 portadas a media/portadas/. Así, ImageField y futuras cargas desde Django Admin siguen usando MEDIA_ROOT.
 Verifiqué que la página responde correctamente y que una portada devuelve HTTP 200. manage.py check también pasó. La suite de catalogo aún reporta fallos en registro y compra, ajenos a estos cambios de imágenes. Dejé las copias originales de las portadas en la carpeta estática para no borrar archivos tuyos."
+
+Para la conexión a Render, se solicitó ayuda a Copilot
+
+prompt #5 - "Gracias. Continuando con el siguiente paso, relacionado con añadir un host a la producción, voy a establecer el proyecto en Render, pero para eso necesito configurar el proyecto para así "conectar" el enlace de Render en settings.py, y el archivo .env igualmente (si es necesario modificarlo). Me ayudas con eso pls"
+
+r - "Listo: configuré settings.py para que, al desplegar en Render, tome automáticamente RENDER_EXTERNAL_HOSTNAME y lo agregue a ALLOWED_HOSTS y CSRF_TRUSTED_ORIGINS. También configuré el proxy HTTPS y que la redirección segura se active cuando DEBUG es False.
+
+No modifiqué .env: Render no carga ese archivo local; configura las variables en el panel del servicio. Como mínimo, establece allí SECRET_KEY (usa una clave segura distinta de la local), DEBUG=False y DATABASE_URL con la URL de una base de datos PostgreSQL de Render. Render proporciona RENDER_EXTERNAL_HOSTNAME automáticamente. Si agregas un dominio propio, añádelo a ALLOWED_HOSTS y su origen https://... a CSRF_TRUSTED_ORIGINS.
+
+Validé tanto el escenario simulado de Render como que la configuración local siga funcionando; manage.py check pasó sin advertencias."
+
+Archivos editados: settings.py
+
+prompt #6 - "Gracias. En el formulario para la creación del host en Render, me piden lo siguiente: "Start Command -
+Render runs this command to start your app with each deploy.", junto a un placeholder en el campo que dice: "gunicorn your_aplication.wsgi"
+me ayudas a modificar el archivo wsgi.py si es necesario, y señalarme qué ingresar en ese campo para finalizar la creación del host en Render¿?"
+
+r - "No fue necesario modificar wsgi.py: ya expone correctamente config.wsgi:application. Agregué Gunicorn a requirements.txt para que Render lo instale durante el despliegue.
+
+En Start Command, ingresa:
+
+python -m gunicorn config.wsgi:application
+
+Comprobé que Django pasa sus verificaciones y que pip puede leer requirements.txt. Asegúrate de que el Build Command instale las dependencias, por ejemplo pip install -r requirements.txt."
+
+prompt #7 - "Gracias, pero al intentar correr lanzar el deploy en Render, me sale este error:
+
+django.core.exceptions.ImproperlyConfigured: Set the DATABASE_URL environment variable
+
+Tal vez falte introducir DATABASE_URL en settings.py¿?"
+
+r - "No falta añadir DATABASE_URL a settings.py: ya la lee con env.db(). El error significa que la variable no está configurada en el entorno del servicio de Render. No pongas la URL ni sus credenciales en el código.
+
+Agregué psycopg[binary] a requirements.txt, que Django necesita para conectarse a PostgreSQL. Verifiqué que las dependencias se instalan y que Django reconoce una configuración PostgreSQL.
+
+En Render:
+
+Crea una base de datos PostgreSQL, si aún no tienes una.
+En el servicio web, abre Environment y agrega DATABASE_URL con la Internal Database URL de esa base —sin comillas—. También puedes vincularla desde Render si te ofrece esa opción.
+Guarda los cambios y vuelve a desplegar.
+No hace falta modificar el .env local: Render no lo usa, y tu URL local puede seguir apuntando a SQLite."
