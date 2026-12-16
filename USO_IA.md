@@ -54,3 +54,56 @@ Verifiqué los casos con `python manage.py test catalogo`; las 6 pruebas pasaron
 Archivos que modificó:
 - forms.py
 - tests.py
+
+___________________________________________________________
+
+                             ES4
+
+ - Se necesitó asistencia de la IA para el campo relacionado a la clave secreta, se utilizó la herramienta Copilot Chat, junto a los siguientes prompts:
+
+prompt:
+
+"Ayuda a terminar de configurar el archivo .env para el funcionamiento de la SECRET_KEY, los archivos a modificar son settings.py y .env, porfavor y.y"
+
+r - "Dejé el trabajo sin cambios, porque cancelaste la confirmación necesaria para resolver la dependencia faltante. La SECRET_KEY ya existe en .env y no la mostré ni la reemplacé. La verificación no pudo continuar: falta django-environ, que tampoco aparece en requirements.txt.
+
+Los cambios locales que ya estaban en settings.py y .gitignore se mantienen intactos."
+
+prompt #2 - "Gracias, se me había olvidado instalar la dependencia que había importado. Ahora requirements.txt se encuentra actualizado y django-enviaron se encuentra instalado, para que no tengas obstáculos en la siguiente acción que mencionaste"
+
+r - "Listo. En settings.py quité el DEBUG = True fijo, que anulaba lo definido en .env. Django ahora lee DEBUG y SECRET_KEY desde allí; comprobé que la clave se carga sin mostrarla y que cambiar DEBUG desde el entorno funciona.
+
+No cambié .env: ya contiene una clave válida y está excluido de Git, así que preservé su valor. manage.py check pasó al proporcionarle temporalmente la configuración de base de datos y caché que faltan en .env; sin esos valores, el chequeo aún falla por CACHE_URL."
+
+prompt #3 - para chequeo y posibles reajustes tras el comando collectstatic:
+
+"Gracias, ahí arregló lo que faltaba.
+
+Ahora el siguiente paso es preparar los archivos estáticos, por lo que lancé el comando: "python manage.py collectstatic", pero el sistema, pese a ejecutar el código, envió una WARNING:
+
+"System check identified some issues:
+
+WARNINGS:
+?: (staticfiles.W004) The directory 'C:\Users\ola\ES3_LuisRamirez_SimonSepulveda\static' in the STATICFILES_DIRS setting does not exist.
+
+175 static files copied to 'C:\Users\ola\ES3_LuisRamirez_SimonSepulveda\staticfiles'.
+(.venv) PS C:\Users\ola\ES3_LuisRamirez_SimonSepulveda> "
+
+se debería de ajustar algo para re-lanzar el comando, o es mejor mantenerlo tal cual?"
+
+r - "Ajusté settings.py: quité STATICFILES_DIRS, que apuntaba a una carpeta static/ inexistente. Se conserva STATIC_ROOT, destino de collectstatic; los archivos de catalogo/static/ se siguen encontrando mediante Django.
+
+Verifiqué con manage.py check y collectstatic --dry-run: no hay advertencias y los 175 archivos ya están recogidos. Puedes volver a ejecutar python manage.py collectstatic; debería indicar que están actualizados, sin copiarlos de nuevo."
+
+prompt #4 - al mover los archivos, se modificaron las rutas de las imágenes, por lo que, para ahorrar, se le pidió a Copilot ajustar las nuevas rutas:
+
+"Gracias.
+
+Ya que moví los archivos que contenían las imágenes del proyecto, ahora no se ven en la página, debido a el cambio de las rutas/direcciones de dichos archivos. Puedes ayudarme a reajustar la dirección para que vuelvan a mostrarse sin problemas, pls?"
+
+r - "Listo. Dejé las imágenes en las ubicaciones adecuadas para cada uso:
+
+Actualicé base.html y inicio.html para cargar los iconos y gráficos desde catalogo/static/.
+Cambié STATIC_URL a /static/ en settings.py, evitando rutas relativas que fallan en páginas internas.
+Copié las 12 portadas a media/portadas/. Así, ImageField y futuras cargas desde Django Admin siguen usando MEDIA_ROOT.
+Verifiqué que la página responde correctamente y que una portada devuelve HTTP 200. manage.py check también pasó. La suite de catalogo aún reporta fallos en registro y compra, ajenos a estos cambios de imágenes. Dejé las copias originales de las portadas en la carpeta estática para no borrar archivos tuyos."
